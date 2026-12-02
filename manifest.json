@@ -1,4 +1,17 @@
-
+cat > manifest.json <<'EOF'
+{
+  "id": "./",
+  "name": "KILLUA AI SENSE 2.0",
+  "short_name": "KILLUA",
+  "description": "Assistente de configurações para Free Fire",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090510",
+  "theme_color": "#090510",
+  "orientation": "portrait"
+}
+EOF
 const CACHE_NAME = "killua-ai-sense-v1";
 
 const FILES = [
