@@ -1,4 +1,3 @@
-cat > manifest.json <<'EOF'
 {
   "id": "./",
   "name": "KILLUA AI SENSE 2.0",
@@ -11,4 +10,3 @@ cat > manifest.json <<'EOF'
   "theme_color": "#090510",
   "orientation": "portrait"
 }
-EOF
