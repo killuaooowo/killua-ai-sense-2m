@@ -1,3 +1,174 @@
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090510">
+<title>KILLUA AI SENSE 2.0</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090510;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+header{text-align:center;padding:20px 0}
+h1{color:#b45cff;text-shadow:0 0 15px #9d36ff}
+.subtitle{color:#aaa;font-size:13px}
+.card{
+ background:#171020;border:1px solid #6425a0;
+ border-radius:15px;padding:18px;margin:15px 0;
+}
+h2{font-size:17px;color:#c68aff}
+button,select{
+ width:100%;padding:13px;margin-top:10px;
+ border:0;border-radius:10px;
+ background:#762bd1;color:white;font-weight:bold;
+}
+button:active{transform:scale(.98)}
+input[type=range]{width:100%;accent-color:#a94cff}
+label{display:block;margin-top:17px;color:#ddd}
+.value{color:#c68aff;float:right}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.secondary{background:#30213e}
+small{color:#aaa}
+footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>KILLUA AI SENSE</h1>
+<div class="subtitle">VERSÃO 2.0 • PAINEL DE CONFIGURAÇÃO</div>
+</header>
+
+<div class="card">
+<h2>Perfis de sensibilidade</h2>
+<select id="profile">
+<option value="suave">Suave</option>
+<option value="precisao">Precisão</option>
+<option value="capa">Capa</option>
+<option value="controle">Controle</option>
+</select>
+<div class="actions">
+<button onclick="applyProfile()">Aplicar perfil</button>
+<button class="secondary" onclick="saveProfile()">Salvar perfil</button>
+</div>
+</div>
+
+<div class="card">
+<h2>Configurações</h2>
+<div id="settings"></div>
+<button onclick="saveSettings()">Salvar configurações</button>
+<button class="secondary" onclick="resetSettings()">Restaurar padrões</button>
+</div>
+
+<div class="card">
+<h2>Free Fire</h2>
+<button onclick="openGame('com.dts.freefireth')">
+Abrir Free Fire
+</button>
+<button class="secondary" onclick="openGame('com.dts.freefiremax')">
+Abrir Free Fire MAX
+</button>
+<small>Se o jogo não estiver instalado, o Android poderá não abrir.</small>
+</div>
+
+<div class="card">
+<h2>Dicas de desempenho</h2>
+<p>• Feche aplicativos em segundo plano.</p>
+<p>• Evite jogar com o celular superaquecido.</p>
+<p>• Ajuste os gráficos conforme o desempenho do aparelho.</p>
+<p>• Teste as configurações no treinamento.</p>
+</div>
+
+<footer>
+KILLUA AI SENSE 2.0<br>
+Assistente independente • Não modifica o jogo
+</footer>
+
+<script>
+const names=[
+ ["Geral",100],
+ ["Ponto vermelho",90],
+ ["Mira 2x",85],
+ ["Mira 4x",75],
+ ["AWM",50],
+ ["Olhadinha",70],
+ ["Botão de tiro",50]
+];
+
+const profiles={
+ suave:[85,80,75,65,40,65,45],
+ precisao:[95,90,85,75,50,70,50],
+ capa:[100,95,90,80,50,75,55],
+ controle:[80,75,70,60,45,60,45]
+};
+
+const settings=document.getElementById("settings");
+
+function render(values){
+ settings.innerHTML="";
+ names.forEach((item,i)=>{
+  const value=values[i] ?? item[1];
+  const label=document.createElement("label");
+  label.innerHTML=`${item[0]} <span class="value" id="v${i}">${value}</span>`;
+  const input=document.createElement("input");
+  input.type="range";
+  input.min=0;
+  input.max=200;
+  input.value=value;
+  input.id="s"+i;
+  input.addEventListener("input",()=>{
+   document.getElementById("v"+i).textContent=input.value;
+  });
+  settings.append(label,input);
+ });
+}
+
+function getValues(){
+ return names.map((_,i)=>Number(document.getElementById("s"+i).value));
+}
+
+function applyProfile(){
+ const profile=document.getElementById("profile").value;
+ render(profiles[profile]);
+ saveSettings();
+}
+
+function saveSettings(){
+ localStorage.setItem("killua-settings",JSON.stringify(getValues()));
+ alert("Configurações salvas neste celular!");
+}
+
+function saveProfile(){
+ const profile=document.getElementById("profile").value;
+ localStorage.setItem("killua-profile-"+profile,JSON.stringify(getValues()));
+ alert("Perfil salvo!");
+}
+
+function resetSettings(){
+ render(names.map(item=>item[1]));
+}
+
+function openGame(packageName){
+ const url="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+packageName+";end";
+ window.location.href=url;
+}
+
+const saved=localStorage.getItem("killua-settings");
+render(saved ? JSON.parse(saved) : profiles.suave);
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .catch(error=>console.log("Service Worker:",error));
+ });
+}
+</script>
+</body>
+</html>
+EOF
 
 <script>
 if ("serviceWorker" in navigator) {
